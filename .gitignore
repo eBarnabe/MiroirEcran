@@ -1,0 +1,11 @@
+# Exécutable d'origine (avant la reconstitution du code source), gardé pour comparaison
+MiroirEcran-original.exe
+
+# Visual Studio
+.vs/
+bin/
+obj/
+
+# Windows
+Thumbs.db
+desktop.ini
