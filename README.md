@@ -2,13 +2,15 @@
 
 **Dupliquer l'écran sur un vidéoprojecteur ou un 2e écran, en gardant la résolution native de chacun.**
 
+Télécharger : **[MiroirEcran.exe, dernière version](https://github.com/eBarnabe/MiroirEcran/releases/latest)**
+
 En mode « Dupliquer », Windows n'utilise qu'un seul bureau, donc une seule résolution pour les deux écrans : si les écrans sont différents (portable en 1920 × 1080, vidéoprojecteur en 1024 × 768…), l'un des deux est flou, déformé ou entouré de bandes noires.
 
 Miroir d'écran passe Windows en mode « Étendre » (chaque écran retrouve sa résolution native), puis recopie en continu l'écran source sur l'écran de recopie, mis à l'échelle par la carte graphique grâce à la loupe de Windows (API Magnification).
 
 ## Utilisation
 
-`MiroirEcran.exe` : un seul fichier, sans installation (Windows 10 et 11).
+`MiroirEcran.exe` ([à télécharger ici](https://github.com/eBarnabe/MiroirEcran/releases/latest)) : un seul fichier, sans installation (Windows 10 et 11).
 
 1. Branchez le 2e écran ou le vidéoprojecteur.
 2. Choisissez l'écran source (celui où vous travaillez) et l'écran de recopie.
