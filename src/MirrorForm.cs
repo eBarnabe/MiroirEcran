@@ -1,6 +1,13 @@
-// La fenêtre de recopie : plein écran sur l'écran de recopie, sans bord, au premier plan,
-// traversée par les clics. Elle contient une fenêtre « Magnifier » (loupe Windows) qui
-// affiche l'écran source, mis à l'échelle par la carte graphique.
+﻿// La fenêtre de recopie : plein écran sur l'écran de recopie, sans bord, au premier plan,
+// traversée par les clics. Fond noir (bandes noires si on garde les proportions).
+//
+// L'image vient de la duplication du bureau de Windows (RecopieDxgi) : la carte graphique
+// la réduit avec lissage dans une fenêtre posée sur celle-ci, et une petite fenêtre dessine
+// le pointeur. Si cette méthode n'est pas disponible, la loupe Windows (« Magnifier »)
+// est placée dans cette fenêtre et réduit elle-même l'image, sans lissage (version 1.2).
+//
+// Abandonné en cours de version 1.3 : vignette DWM d'une loupe 1:1 cachée sur l'écran
+// source. Les captures d'écran la montraient bien, mais l'écran physique restait noir.
 
 using System;
 using System.Drawing;
@@ -15,7 +22,10 @@ namespace MiroirEcran
         readonly bool keepRatio;
         readonly bool showCursor;
         readonly bool clip;
-        IntPtr hwndMag = IntPtr.Zero;
+        RecopieDxgi dxgi;
+        FenetreCurseur pointeur;
+        IntPtr hwndMag = IntPtr.Zero;   // la loupe, si la duplication du bureau n'est pas disponible
+        Rectangle zoneImage;            // où l'image est affichée, dans cette fenêtre
         readonly Timer timer;
         readonly Timer timerFenetres;
         readonly uint monProcessus = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
@@ -64,22 +74,50 @@ namespace MiroirEcran
             base.OnHandleCreated(e);
             Native.SetLayeredWindowAttributes(Handle, 0, 255, Native.LWA_ALPHA);
 
-            // Échelle et position de l'image (centrée, avec bandes noires si on garde les proportions).
-            float echelleX = (float)dst.Width / src.Width;
-            float echelleY = (float)dst.Height / src.Height;
-            int x = 0, y = 0, largeur = dst.Width, hauteur = dst.Height;
+            // Zone de l'image (centrée, avec bandes noires si on garde les proportions).
+            zoneImage = new Rectangle(0, 0, dst.Width, dst.Height);
             if (keepRatio)
             {
-                float echelle = Math.Min(echelleX, echelleY);
-                echelleX = echelleY = echelle;
-                largeur = (int)Math.Round(src.Width * echelle);
-                hauteur = (int)Math.Round(src.Height * echelle);
-                x = (dst.Width - largeur) / 2;
-                y = (dst.Height - hauteur) / 2;
+                float echelle = Math.Min((float)dst.Width / src.Width, (float)dst.Height / src.Height);
+                int largeur = (int)Math.Round(src.Width * echelle);
+                int hauteur = (int)Math.Round(src.Height * echelle);
+                zoneImage = new Rectangle((dst.Width - largeur) / 2, (dst.Height - hauteur) / 2, largeur, hauteur);
             }
+        }
 
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            Native.SetWindowPos(Handle, Native.HWND_TOPMOST, dst.X, dst.Y, dst.Width, dst.Height, Native.SWP_NOACTIVATE);
+            Rectangle image = new Rectangle(dst.X + zoneImage.X, dst.Y + zoneImage.Y, zoneImage.Width, zoneImage.Height);
+            dxgi = RecopieDxgi.Demarrer(this, src, image);
+            if (dxgi != null)
+            {
+                Diag.Log("recopie par duplication du bureau : image " + image);
+                if (showCursor)
+                {
+                    pointeur = new FenetreCurseur(src, image);
+                    pointeur.Show(this);
+                    pointeur.Actualiser();
+                }
+            }
+            else
+            {
+                Diag.Log("recopie par la loupe (sans lissage)");
+                AfficherParLoupe();
+                if (Failed) return;
+            }
+            timer.Start();
+            RapatrierFenetres();
+            timerFenetres.Start();
+        }
+
+        // Secours : la loupe dans cette fenêtre, qui réduit elle-même (sans lissage).
+        void AfficherParLoupe()
+        {
             int style = Native.WS_CHILD | Native.WS_VISIBLE | (showCursor ? Native.MS_SHOWMAGNIFIEDCURSOR : 0);
-            hwndMag = Native.CreateWindowEx(0, "Magnifier", "MiroirMag", style, x, y, largeur, hauteur,
+            hwndMag = Native.CreateWindowEx(0, "Magnifier", "MiroirMag", style,
+                zoneImage.X, zoneImage.Y, zoneImage.Width, zoneImage.Height,
                 Handle, IntPtr.Zero, Native.GetModuleHandle(null), IntPtr.Zero);
             if (hwndMag == IntPtr.Zero)
             {
@@ -87,20 +125,11 @@ namespace MiroirEcran
                 return;
             }
             var t = new MAGTRANSFORM { v = new float[9] };
-            t.v[0] = echelleX;
-            t.v[4] = echelleY;
+            t.v[0] = (float)zoneImage.Width / src.Width;
+            t.v[4] = (float)zoneImage.Height / src.Height;
             t.v[8] = 1f;
             Native.MagSetWindowTransform(hwndMag, ref t);
             Native.MagSetWindowSource(hwndMag, new RECT(src));
-        }
-
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            Native.SetWindowPos(Handle, Native.HWND_TOPMOST, dst.X, dst.Y, dst.Width, dst.Height, Native.SWP_NOACTIVATE);
-            timer.Start();
-            RapatrierFenetres();
-            timerFenetres.Start();
         }
 
         // L'écran de recopie est entièrement couvert par cette fenêtre : une application qui s'y
@@ -166,12 +195,16 @@ namespace MiroirEcran
             if (agrandie) Native.ShowWindow(h, Native.SW_SHOWMAXIMIZED);
         }
 
-        // Environ 60 images par seconde : la loupe redessine l'écran source.
+        // Environ 60 fois par seconde : la loupe redessine l'écran source (ou le pointeur suit),
+        // et la souris reste sur l'écran source.
         void OnTick(object sender, EventArgs e)
         {
-            if (hwndMag == IntPtr.Zero) return;
-            Native.MagSetWindowSource(hwndMag, new RECT(src));
-            Native.InvalidateRect(hwndMag, IntPtr.Zero, true);
+            if (pointeur != null) pointeur.Actualiser();
+            if (hwndMag != IntPtr.Zero)
+            {
+                Native.MagSetWindowSource(hwndMag, new RECT(src));
+                Native.InvalidateRect(hwndMag, IntPtr.Zero, true);
+            }
             if (clip)
             {
                 RECT r = new RECT(src);
@@ -186,11 +219,19 @@ namespace MiroirEcran
             timerFenetres.Stop();
             timerFenetres.Dispose();
             if (clip) Native.ClipCursor(IntPtr.Zero);
-            if (hwndMag != IntPtr.Zero)
+            if (dxgi != null)
             {
-                Native.DestroyWindow(hwndMag);
-                hwndMag = IntPtr.Zero;
+                dxgi.Dispose();
+                dxgi = null;
             }
+            if (pointeur != null)
+            {
+                pointeur.Close();
+                pointeur.Dispose();
+                pointeur = null;
+            }
+            if (hwndMag != IntPtr.Zero) Native.DestroyWindow(hwndMag);
+            hwndMag = IntPtr.Zero;
             base.OnFormClosed(e);
         }
     }

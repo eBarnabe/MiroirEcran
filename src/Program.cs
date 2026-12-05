@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Miroir d'écran")]
 [assembly: AssemblyProduct("Miroir d'écran")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 namespace MiroirEcran
 {
@@ -38,6 +38,9 @@ namespace MiroirEcran
             bool tray = false;
             foreach (string a in args)
                 if (a.ToLowerInvariant() == "/tray") tray = true;
+
+            Diag.Log("démarrage de Miroir d'écran " + Assembly.GetExecutingAssembly().GetName().Version
+                + " sur " + Environment.OSVersion.VersionString + (tray ? " (réduit près de l'horloge)" : ""));
 
             bool premiere;
             using (Mutex instance = new Mutex(true, "Local\\MiroirEcran_Instance", out premiere))

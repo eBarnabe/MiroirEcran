@@ -1,4 +1,4 @@
-// Mode d'emploi (F1) et « À propos », plus l'icône de l'application.
+﻿// Mode d'emploi (F1) et « À propos », plus l'icône de l'application.
 
 using System;
 using System.Drawing;
@@ -107,7 +107,7 @@ namespace MiroirEcran
             f.H("Pourquoi ce logiciel ?");
             f.P("En mode « Dupliquer », Windows n'utilise qu'un seul bureau, donc une seule résolution pour les deux écrans. Si les écrans sont différents (portable en 1920 × 1080, vidéoprojecteur en 1024 × 768…), l'un des deux est flou, déformé ou entouré de bandes noires.");
             f.H("Comment ça marche ?");
-            f.P("Miroir d'écran passe Windows en mode « Étendre » : chaque écran retrouve sa résolution native. Il recopie ensuite en continu l'écran source sur l'écran de recopie, avec une mise à l'échelle faite par la carte graphique (loupe Windows). Le résultat ressemble au Dupliquer, en net sur les deux écrans.");
+            f.P("Miroir d'écran passe Windows en mode « Étendre » : chaque écran retrouve sa résolution native. Il recopie ensuite en continu l'écran source sur l'écran de recopie, avec une mise à l'échelle lissée faite par la carte graphique. Le résultat ressemble au Dupliquer, en net sur les deux écrans : le texte reste lisible et les traits fins ne disparaissent pas.");
             f.H("Utilisation");
             f.P("1.  Branchez le 2e écran ou le vidéoprojecteur.");
             f.P("2.  Choisissez l'écran source (celui où vous travaillez) et l'écran de recopie.");
@@ -132,6 +132,7 @@ namespace MiroirEcran
             f.P("•  Certaines vidéos protégées (Netflix, DRM…) peuvent apparaître en noir sur la recopie : c'est une protection de Windows.");
             f.P("•  Réduire la fenêtre la range dans la zone de notification ; la recopie continue.");
             f.P("•  Les réglages sont enregistrés dans %APPDATA%\\MiroirEcran\\config.ini.");
+            f.P("•  En cas de problème, le journal %APPDATA%\\MiroirEcran\\journal.txt indique ce qui s'est passé (écrans détectés, démarrage et arrêt de la recopie, erreurs).");
             Open(f, owner, where);
         }
 
@@ -142,7 +143,7 @@ namespace MiroirEcran
             f.FormBorderStyle = FormBorderStyle.FixedDialog;
             f.MaximizeBox = false;
             f.T("Miroir d'écran");
-            f.P("Version 1.2 — Windows 10 / 11");
+            f.P("Version 1.3 — Windows 10 / 11");
             f.P("");
             f.P("Duplique l'affichage en conservant la résolution native de chaque écran.");
             f.P("");

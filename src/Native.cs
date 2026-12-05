@@ -1,4 +1,4 @@
-// Fonctions de Windows utilisées par Miroir d'écran (loupe, fenêtres, souris, écrans).
+﻿// Fonctions de Windows utilisées par Miroir d'écran (loupe, fenêtres, souris, écrans).
 
 using System;
 using System.Drawing;

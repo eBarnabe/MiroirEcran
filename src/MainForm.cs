@@ -282,6 +282,7 @@ namespace MiroirEcran
                 return;
             }
             lastDisplayChange = DateTime.Now;
+            Diag.Log("affichage modifié : " + string.Join(" ; ", Array.ConvertAll(Screen.AllScreens, s => DevName(s) + " " + s.Bounds)));
             string keepSrc = screens.Length >= 2 ? SelDev(cbSrc) : Get("src");
             string keepDst = screens.Length >= 2 ? SelDev(cbDst) : Get("dst");
             StopMirror();
@@ -331,6 +332,7 @@ namespace MiroirEcran
                 {
                     lastExtendTry = DateTime.Now;
                     SetStatus("Passage en mode Étendre…");
+                    Diag.Log("passage en mode Étendre");
                     SetTopology(Native.SDC_TOPOLOGY_EXTEND, "Étendre");
                 }
             }
@@ -380,6 +382,7 @@ namespace MiroirEcran
 
             Rectangle source = screens[iSrc].Bounds;
             Rectangle recopie = screens[iDst].Bounds;
+            Diag.Log("recopie démarrée : " + DevName(screens[iSrc]) + " " + source + " → " + DevName(screens[iDst]) + " " + recopie);
             mirror = new MirrorForm(source, recopie, rbRatio.Checked, chkCursor.Checked, chkClip.Checked);
             mirror.Show();
             if (mirror.Failed)
@@ -400,6 +403,7 @@ namespace MiroirEcran
         {
             if (mirror != null)
             {
+                Diag.Log("recopie arrêtée");
                 mirror.Close();
                 mirror.Dispose();
                 mirror = null;
