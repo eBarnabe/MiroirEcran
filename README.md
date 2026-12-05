@@ -17,7 +17,7 @@ Miroir d'écran passe Windows en mode « Étendre » (chaque écran retrouve sa 
 3. Cliquez sur **Dupliquer** (ou **Ctrl + Alt + M**, depuis n'importe quelle application).
 4. Pour finir : **Arrêter la recopie** (Windows reste en Étendre) ou **Revenir au Dupliquer Windows**.
 
-Options : conserver les proportions ou étirer, afficher le curseur sur la recopie, bloquer la souris sur l'écran source, dupliquer dès l'ouverture, lancer avec Windows (réduit près de l'horloge). Si le 2e écran est éteint, débranché ou change de résolution, la recopie reprend toute seule. **F1** ouvre le mode d'emploi complet.
+Options : conserver les proportions ou étirer, afficher le curseur sur la recopie, bloquer la souris sur l'écran source, dupliquer dès l'ouverture, lancer avec Windows (réduit près de l'horloge). Si le 2e écran est éteint, débranché ou change de résolution, la recopie reprend toute seule. Une application qui s'ouvre sur l'écran de recopie (beaucoup rouvrent là où on les a fermées) est ramenée sur l'écran source : sinon, cachée sous la recopie, elle ne serait visible nulle part. **F1** ouvre le mode d'emploi complet.
 
 Ce que le logiciel écrit sur l'ordinateur :
 - `%APPDATA%\MiroirEcran\config.ini` : les réglages ;
@@ -39,7 +39,7 @@ Le compilateur C# utilisé fait partie de Windows (.NET Framework 4.x) : il n'y 
 |---|---|
 | `src/Program.cs` | Démarrage : DPI, loupe Windows, instance unique, option `/tray` |
 | `src/MainForm.cs` | Fenêtre des réglages, icône près de l'horloge, raccourci, modes Étendre / Dupliquer, attente du 2e écran, lancement avec Windows, réglages |
-| `src/MirrorForm.cs` | Fenêtre de recopie (loupe Windows plein écran sur l'écran de recopie) |
+| `src/MirrorForm.cs` | Fenêtre de recopie (loupe Windows plein écran sur l'écran de recopie) ; ramène sur l'écran source les fenêtres qui s'ouvrent dessous |
 | `src/HelpForm.cs` | Mode d'emploi, « À propos », icône |
 | `src/Native.cs` | Fonctions et constantes de Windows |
 | `MiroirEcran.ico` | Icône |
@@ -47,4 +47,5 @@ Le compilateur C# utilisé fait partie de Windows (.NET Framework 4.x) : il n'y 
 
 ## Historique
 
-Le code source d'origine (version 1.1) ayant été perdu, celui-ci a été reconstitué en décembre 2026 par décompilation de `MiroirEcran.exe`, puis remis en forme (noms, constantes de Windows nommées, commentaires). L'exécutable reconstruit fait exactement la même chose que l'original : leurs décompilations ont été comparées.
+- **1.2** : les applications qui s'ouvrent sur l'écran de recopie sont ramenées sur l'écran source (elles étaient cachées sous la recopie).
+- **1.1** : le code source d'origine ayant été perdu, celui-ci a été reconstitué en décembre 2026 par décompilation de `MiroirEcran.exe`, puis remis en forme (noms, constantes de Windows nommées, commentaires). L'exécutable reconstruit fait exactement la même chose que l'original : leurs décompilations ont été comparées.

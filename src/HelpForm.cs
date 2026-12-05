@@ -128,6 +128,7 @@ namespace MiroirEcran
             f.P("•  2e écran éteint au démarrage du PC : le logiciel attend, puis lance la recopie dès que l'écran s'allume.");
             f.P("•  Écran débranché, éteint puis rallumé, ou résolution modifiée : la recopie reprend toute seule.");
             f.P("•  « Arrêter la recopie » (ou « Annuler l'attente ») désactive cette reprise automatique.");
+            f.P("•  Une application qui s'ouvre sur l'écran de recopie (beaucoup rouvrent là où on les a fermées) est ramenée sur l'écran source : sinon, cachée sous la recopie, elle ne serait visible nulle part.");
             f.P("•  Certaines vidéos protégées (Netflix, DRM…) peuvent apparaître en noir sur la recopie : c'est une protection de Windows.");
             f.P("•  Réduire la fenêtre la range dans la zone de notification ; la recopie continue.");
             f.P("•  Les réglages sont enregistrés dans %APPDATA%\\MiroirEcran\\config.ini.");
@@ -141,7 +142,7 @@ namespace MiroirEcran
             f.FormBorderStyle = FormBorderStyle.FixedDialog;
             f.MaximizeBox = false;
             f.T("Miroir d'écran");
-            f.P("Version 1.1 — Windows 10 / 11");
+            f.P("Version 1.2 — Windows 10 / 11");
             f.P("");
             f.P("Duplique l'affichage en conservant la résolution native de chaque écran.");
             f.P("");
